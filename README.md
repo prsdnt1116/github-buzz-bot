@@ -10,7 +10,7 @@
 - 前回スナップショットとの差分から `buzz_score` を計算
 - OpenAI APIで日本語の短い要約を作成
 - Slack Incoming Webhookへ上位リポジトリだけ通知
-- GitHub Actions scheduleで毎朝9時ごろ自動実行
+- GitHub Actions scheduleで毎朝8時30分ごろ自動実行
 - SQLite DBをActions artifactとして保存し、次回実行時に復元
 
 ## ファイル構成
@@ -128,7 +128,7 @@ GitHub Search APIはレート制限があります。最初は `per_page: 20`、
 
 ## GitHub Actionsで毎朝実行
 
-`.github/workflows/daily.yml` は毎日 00:00 UTC、つまり日本時間09:00ごろに実行されます。`workflow_dispatch` も有効なので、Actions画面から手動実行できます。
+`.github/workflows/daily.yml` は毎日 23:30 UTC、つまり日本時間08:30ごろに実行されます。`workflow_dispatch` も有効なので、Actions画面から手動実行できます。
 
 Repository secretsに以下を設定してください。
 
