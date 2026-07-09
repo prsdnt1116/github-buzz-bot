@@ -10,6 +10,7 @@
 - 前回スナップショットとの差分から `buzz_score` を計算
 - OpenAI APIで日本語の短い要約を作成
 - Slack Incoming Webhookへ上位リポジトリだけ通知
+- 候補がない日も、監視が正常に完了したことをSlackへ通知
 - GitHub Actions scheduleで毎朝8時30分ごろ自動実行
 - SQLite DBをActions artifactとして保存し、次回実行時に復元
 
@@ -105,6 +106,8 @@ Slack Webhookを設定していない場合、通知文はコンソールに表�
 - `filters.min_buzz_score`: 最低buzz score
 - `filters.cooldown_days`: 同じリポジトリを再通知しない日数
 - `notifications.top_n`: Slackに通知する件数
+- `notifications.notify_when_empty`: 候補がない日の通知を有効にするか
+- `notifications.empty_message`: 候補がない日に送るメッセージ
 - `openai.model`: 要約に使うOpenAIモデル
 - `database.path`: SQLite DBの保存先
 

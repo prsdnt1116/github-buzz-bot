@@ -91,8 +91,25 @@ def main() -> int:
 
     top_n = config["notifications"].get("top_n", 5)
     selected = ranked[:top_n]
+    notifier = SlackNotifier(
+        webhook_url=slack_webhook_url,
+        timeout_seconds=config["github"].get("request_timeout_seconds", 20),
+    )
+
     if not selected:
         logger.info("No repositories passed the growth filters today.")
+        notifications_config = config.get("notifications", {})
+        if notifications_config.get("notify_when_empty", True):
+            sent = notifier.send_text(
+                notifications_config.get(
+                    "empty_message",
+                    "本日のバズ候補はありませんでした。監視は正常に完了しました。",
+                )
+            )
+            if sent:
+                logger.info("Slack notification sent for no buzz candidates.")
+            else:
+                logger.info("No-candidate notification was not sent to Slack.")
         db.close()
         return 0
 
@@ -103,10 +120,6 @@ def main() -> int:
     for repo in selected:
         repo["ai_summary"] = summarizer.summarize(repo)
 
-    notifier = SlackNotifier(
-        webhook_url=slack_webhook_url,
-        timeout_seconds=config["github"].get("request_timeout_seconds", 20),
-    )
     sent = notifier.send(config["notifications"]["slack_title"], selected)
     if sent:
         db.save_notifications(selected)

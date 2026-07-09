@@ -29,6 +29,8 @@ scoring:
 notifications:
   top_n: 5
   slack_title: "🔥 今日急に伸びたGitHubリポジトリ"
+  notify_when_empty: true
+  empty_message: "本日のバズ候補はありませんでした。監視は正常に完了しました。"
 
 openai:
   model: "gpt-4o-mini"

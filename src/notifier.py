@@ -12,12 +12,14 @@ class SlackNotifier:
         self.timeout_seconds = timeout_seconds
 
     def send(self, title: str, repos: list[dict]) -> bool:
+        return self.send_text(format_message(title, repos))
+
+    def send_text(self, message: str) -> bool:
         if not self.webhook_url:
             logger.info("SLACK_WEBHOOK_URL is not set. Printing notification instead.")
-            print(format_message(title, repos))
+            print(message)
             return False
 
-        message = format_message(title, repos)
         try:
             response = requests.post(
                 self.webhook_url,
