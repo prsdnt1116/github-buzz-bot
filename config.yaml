@@ -1,10 +1,10 @@
 # GitHub searches are OR-like because each query is executed separately.
 # Tune these queries when you want to watch different communities.
 github:
-  per_page: 20
+  per_page: 30
   max_pages_per_query: 1
-  max_repos_to_enrich: 40
-  readme_max_repos: 15
+  max_repos_to_enrich: 60
+  readme_max_repos: 20
   recent_commits_days: 7
   request_timeout_seconds: 20
   queries:
@@ -17,8 +17,8 @@ github:
     - "language:TypeScript stars:<5000 pushed:>2026-01-01 web"
 
 filters:
-  min_star_growth: 10
-  min_buzz_score: 25
+  min_star_growth: 1
+  min_buzz_score: 5
   cooldown_days: 7
 
 scoring:
@@ -31,6 +31,8 @@ notifications:
   slack_title: "🔥 今日急に伸びたGitHubリポジトリ"
   notify_when_empty: true
   empty_message: "本日のバズ候補はありませんでした。監視は正常に完了しました。"
+  include_near_misses_when_empty: true
+  near_misses_n: 5
 
 openai:
   model: "gpt-4o-mini"

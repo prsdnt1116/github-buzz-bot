@@ -108,11 +108,15 @@ Slack Webhookを設定していない場合、通知文はコンソールに表�
 - `notifications.top_n`: Slackに通知する件数
 - `notifications.notify_when_empty`: 候補がない日の通知を有効にするか
 - `notifications.empty_message`: 候補がない日に送るメッセージ
+- `notifications.include_near_misses_when_empty`: 候補がない日にフィルタ前の上位候補を添えるか
+- `notifications.near_misses_n`: フィルタ前の上位候補を何件表示するか
 - `openai.model`: 要約に使うOpenAIモデル
 - `database.path`: SQLite DBの保存先
 
 GitHub Search APIはレート制限があります。最初は `per_page: 20`、`max_pages_per_query: 1` くらいで試すのがおすすめです。
 ローカルで `GITHUB_TOKEN` なしに実行すると詳細取得で制限に当たりやすいので、まずはtokenを設定してください。制限を検知した場合、Botは落ちずに残りの詳細API呼び出しを控えます。
+
+候補なし通知が何日も続く場合は、まず `filters.min_star_growth` と `filters.min_buzz_score` を下げてください。MVPでは検出感度を優先して、初期値を `min_star_growth: 1`、`min_buzz_score: 5` にしています。候補が多すぎる場合は、この2つを少しずつ上げて調整します。
 
 ## Buzz Scoreの考え方
 

@@ -56,15 +56,14 @@ def rank_repositories(
     filters_config: dict,
     scoring_config: dict,
 ) -> list[dict]:
+    scored = score_repositories(
+        current_snapshots=current_snapshots,
+        previous_lookup=previous_lookup,
+        scoring_config=scoring_config,
+    )
+
     ranked = []
-    for current in current_snapshots:
-        previous = previous_lookup(current["repo_name"])
-        if not previous:
-            continue
-
-        repo = calculate_growth(current, previous)
-        repo["buzz_score"] = calculate_buzz_score(repo, scoring_config)
-
+    for repo in scored:
         if repo["star_growth"] < filters_config.get("min_star_growth", 0):
             continue
         if repo["buzz_score"] < filters_config.get("min_buzz_score", 0):
@@ -75,6 +74,24 @@ def rank_repositories(
         ranked.append(repo)
 
     return sorted(ranked, key=lambda item: item["buzz_score"], reverse=True)
+
+
+def score_repositories(
+    current_snapshots: list[dict],
+    previous_lookup,
+    scoring_config: dict,
+) -> list[dict]:
+    scored = []
+    for current in current_snapshots:
+        previous = previous_lookup(current["repo_name"])
+        if not previous:
+            continue
+
+        repo = calculate_growth(current, previous)
+        repo["buzz_score"] = calculate_buzz_score(repo, scoring_config)
+        scored.append(repo)
+
+    return sorted(scored, key=lambda item: item["buzz_score"], reverse=True)
 
 
 def _repo_age_days(created_at: str | None) -> int:

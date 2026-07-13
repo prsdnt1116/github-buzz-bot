@@ -7,7 +7,7 @@ import yaml
 from src.db import Database, utc_now_iso
 from src.github_client import GitHubClient
 from src.notifier import SlackNotifier
-from src.scorer import rank_repositories
+from src.scorer import rank_repositories, score_repositories
 from src.summarizer import Summarizer
 
 
@@ -40,6 +40,28 @@ def clean_env_value(name: str) -> str:
         return ""
 
     return value
+
+
+def build_empty_notification(base_message: str, near_misses: list[dict]) -> str:
+    if not near_misses:
+        return base_message
+
+    lines = [
+        base_message,
+        "",
+        "参考: フィルタ前の上位候補",
+    ]
+    for index, repo in enumerate(near_misses, start=1):
+        lines.extend(
+            [
+                f"{index}. {repo['repo_name']}",
+                f"   ⭐ {repo['stars']:,}（+{repo['star_growth']:,} / 24h）",
+                f"   🍴 {repo['forks']:,}（+{repo['fork_growth']:,} / 24h）",
+                f"   Buzz Score: {repo['buzz_score']}",
+                f"   URL: {repo['repo_url']}",
+            ]
+        )
+    return "\n".join(lines)
 
 
 def main() -> int:
@@ -81,6 +103,11 @@ def main() -> int:
         return 0
 
     current_snapshots = db.latest_current_snapshots(fetched_at)
+    scored = score_repositories(
+        current_snapshots=current_snapshots,
+        previous_lookup=lambda repo_name: db.latest_previous_snapshot(repo_name, fetched_at),
+        scoring_config=config.get("scoring", {}),
+    )
     ranked = rank_repositories(
         current_snapshots=current_snapshots,
         previous_lookup=lambda repo_name: db.latest_previous_snapshot(repo_name, fetched_at),
@@ -100,12 +127,18 @@ def main() -> int:
         logger.info("No repositories passed the growth filters today.")
         notifications_config = config.get("notifications", {})
         if notifications_config.get("notify_when_empty", True):
-            sent = notifier.send_text(
+            near_misses = []
+            if notifications_config.get("include_near_misses_when_empty", True):
+                near_misses = scored[: notifications_config.get("near_misses_n", 5)]
+
+            message = build_empty_notification(
                 notifications_config.get(
                     "empty_message",
                     "本日のバズ候補はありませんでした。監視は正常に完了しました。",
-                )
+                ),
+                near_misses,
             )
+            sent = notifier.send_text(message)
             if sent:
                 logger.info("Slack notification sent for no buzz candidates.")
             else:
